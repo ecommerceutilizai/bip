@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BipaFlow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3a;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0,229,160,0.12);
+    --accent-mid: rgba(0,229,160,0.3);
+    --warn: #ffb800;
+    --warn-dim: rgba(255,184,0,0.12);
+    --danger: #ff4466;
+    --danger-dim: rgba(255,68,102,0.12);
+    --text: #e8e8f0;
+    --text-muted: #6a6a8a;
+    --text-dim: #3a3a5a;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html {
+    background: #0a0a0f;
+    min-height: 100%;
+  }
+
+  body {
+    background: #0a0a0f;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    width: 100%;
+    min-height: 100vh;
+    /* Cobre o fundo da página do Google que aparece abaixo do conteúdo */
+    padding-bottom: 200px;
+  }
+
+  /* ===================== TELAS ===================== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===================== HOME ===================== */
+  #screen-home {
+    background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,229,160,0.08) 0%, transparent 70%);
+    display: none;
+    flex-direction: column;
+    padding: 20px 16px;
+    gap: 14px;
+  }
+
+  #screen-home.active { display: flex; }
+
+  .home-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .logo-text { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-text span { color: var(--accent); }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+  }
+
+  .mkt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mkt-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    width: 100%;
+  }
+
+  .mkt-btn:active { transform: scale(0.97); }
+  .mkt-btn.selected { border-color: var(--accent); background: var(--surface2); }
+
+  .mkt-logo {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800;
+  }
+
+  .mkt-logo.ml  { background: #ffe600; color: #000; font-size: 11px; font-weight: 900; }
+  .mkt-logo.sh  { background: #ee4d2d; color: #fff; }
+  .mkt-logo.amz { background: #ff9900; color: #000; }
+  .mkt-logo.mg  { background: #0086ff; color: #fff; }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .modal-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 10px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text); font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    width: 100%;
+    transition: all 0.18s;
+  }
+
+  .modal-btn:active { transform: scale(0.97); }
+  .modal-btn.selected { border-color: var(--accent); background: var(--surface2); }
+
+  .modal-tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 3px 10px; border-radius: 6px;
+    background: var(--accent-dim); color: var(--accent); font-weight: 700;
+  }
+
+  .modal-btn.selected .modal-tag { background: var(--accent); color: var(--bg); }
+
+  .btn-start {
+    width: 100%; padding: 18px;
+    background: var(--accent); color: var(--bg);
+    border: none; border-radius: var(--radius);
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+
+  .btn-start:disabled { background: var(--surface2); color: var(--text-muted); cursor: not-allowed; }
+  .btn-start:not(:disabled):active { transform: scale(0.98); opacity: 0.9; }
+
+  .btn-history {
+    width: 100%; padding: 16px;
+    background: transparent; border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text-muted);
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.18s;
+  }
+
+  .btn-history:active { background: var(--surface); }
+
+  /* ===================== SCAN ===================== */
+  #screen-scan {
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+  }
+
+  #screen-scan.active { display: flex; }
+
+  .scan-header {
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .scan-mkt { font-size: 20px; font-weight: 800; }
+
+  .scan-modal-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent);
+    display: flex; align-items: center; gap: 6px; margin-top: 4px;
+  }
+
+  .dot-live {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .btn-cancel {
+    background: var(--danger-dim); border: 1px solid rgba(255,68,102,0.3);
+    color: var(--danger); padding: 10px 18px; border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s;
+  }
+
+  .btn-cancel:active { background: var(--danger); color: #fff; }
+
+  .counter-strip {
+    padding: 16px 20px; background: var(--surface2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+
+  .counter-main { display: flex; align-items: baseline; gap: 8px; }
+  .counter-num { font-family: 'JetBrains Mono', monospace; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .counter-label { font-size: 15px; color: var(--text-muted); font-weight: 600; }
+  .timer-display { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--text-muted); }
+
+  .input-zone { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+
+  #scan-input {
+    width: 100%; padding: 18px 18px 18px 18px;
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius); font-family: 'JetBrains Mono', monospace;
+    font-size: 16px; color: var(--text); outline: none; transition: border-color 0.2s;
+    caret-color: var(--accent);
+  }
+
+  #scan-input:focus { border-color: var(--accent-mid); }
+
+  .feedback-bar {
+    min-height: 56px; border-radius: var(--radius);
+    display: flex; align-items: center; gap: 14px; padding: 14px 18px;
+    font-weight: 700; font-size: 16px; transition: all 0.2s; opacity: 0;
+  }
+
+  .feedback-bar.show { opacity: 1; }
+  .feedback-bar.success { background: var(--accent-dim); border: 1px solid rgba(0,229,160,0.3); color: var(--accent); }
+  .feedback-bar.error   { background: var(--danger-dim); border: 1px solid rgba(255,68,102,0.3); color: var(--danger); }
+  .feedback-bar.warn    { background: var(--warn-dim);   border: 1px solid rgba(255,184,0,0.3);  color: var(--warn); }
+
+  .feedback-code {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; opacity: 0.7;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .scanned-section { flex: 1; padding: 0 20px; display: flex; flex-direction: column; }
+
+  .scanned-header { padding: 12px 0 10px; border-top: 1px solid var(--border); }
+
+  .scanned-list {
+    display: flex; flex-direction: column; gap: 6px;
+    overflow-y: auto; flex: 1;
+    max-height: 280px;
+  }
+
+  .scanned-list::-webkit-scrollbar { width: 3px; }
+  .scanned-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .scanned-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    animation: slideIn 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .item-num  { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); min-width: 32px; }
+  .item-code { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-time { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); }
+
+  .bottom-bar {
+    padding: 16px 20px 24px; border-top: 1px solid var(--border);
+    background: var(--surface); flex-shrink: 0;
+    position: sticky; bottom: 0;
+  }
+
+  .btn-finish {
+    width: 100%; padding: 18px; background: var(--accent); color: var(--bg);
+    border: none; border-radius: var(--radius);
+    font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .btn-finish:disabled { background: var(--surface2); color: var(--text-muted); cursor: not-allowed; }
+  .btn-finish:not(:disabled):active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ===================== HISTORY ===================== */
+  #screen-history {
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+  }
+
+  #screen-history.active { display: flex; }
+
+  .history-header {
+    padding: 16px 20px; display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--border); background: var(--surface);
+    position: sticky; top: 0; z-index: 10; flex-shrink: 0;
+  }
+
+  .btn-back {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); width: 42px; height: 42px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 20px; flex-shrink: 0;
+  }
+
+  .history-title { font-size: 20px; font-weight: 800; }
+
+  .history-body { padding: 20px; flex: 1; overflow-y: auto; }
+
+  .history-filter { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+  .history-filter::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    flex-shrink: 0; padding: 8px 18px; border-radius: 100px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+  }
+
+  .filter-chip.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  .history-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .history-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; cursor: pointer; transition: border-color 0.18s;
+  }
+
+  .history-card:active { border-color: var(--accent-mid); }
+
+  .history-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+  .history-mkt-badge { display: flex; align-items: center; gap: 10px; }
+
+  .history-mkt-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .history-mkt-name { font-size: 18px; font-weight: 700; }
+
+  .history-modal-pill {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    padding: 3px 10px; border-radius: 4px; background: var(--surface2); color: var(--text-muted);
+  }
+
+  .history-card-meta { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-muted); display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .history-pkgs { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: var(--accent); display: flex; align-items: baseline; gap: 4px; }
+  .history-pkgs span { font-size: 14px; color: var(--text-muted); font-weight: 400; }
+
+  /* ===================== MODAIS ===================== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-sheet {
+    background: var(--surface); border-radius: 20px 20px 0 0;
+    border-top: 1px solid var(--border);
+    width: 100%; max-width: 600px; padding: 28px 24px 40px;
+    animation: slideUp 0.25s ease;
+    max-height: 85vh; overflow-y: auto;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(60px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .modal-handle { width: 44px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 24px; }
+  .modal-title  { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+  .modal-body   { font-size: 16px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+  .modal-body strong { color: var(--text); }
+
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  .btn-modal {
+    padding: 16px; border-radius: var(--radius); border: none;
+    font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+  }
+
+  .btn-modal-danger  { background: var(--danger); color: #fff; }
+  .btn-modal-accent  { background: var(--accent);  color: var(--bg); }
+  .btn-modal-ghost   { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-modal:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+  .summary-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 18px; text-align: center; }
+  .summary-card .big-num { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 700; color: var(--accent); }
+  .summary-card .small-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ===================== UTILS ===================== */
+  .loading-state { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 60px 20px; color: var(--text-muted); font-size: 16px; }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-icon  { font-size: 52px; margin-bottom: 14px; opacity: 0.3; }
+  .empty-text  { font-size: 16px; }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 12px 24px;
+    font-size: 15px; font-weight: 600; z-index: 300;
+    opacity: 0; transition: all 0.3s ease; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .flash-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 200; opacity: 0; transition: opacity 0.1s; }
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flash"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ===================== HOME ===================== -->
+<div class="screen active" id="screen-home">
+
+  <div class="home-logo">
+    <div class="logo-icon">📦</div>
+    <div class="logo-text">Bipa<span>Flow</span></div>
+  </div>
+
+  <div class="section-label">Marketplace</div>
+  <div class="mkt-grid">
+    <button class="mkt-btn" data-mkt="Mercado Livre" onclick="selectMkt(this)">
+      <div class="mkt-logo ml">ML</div>
+      Mercado Livre
+    </button>
+    <button class="mkt-btn" data-mkt="Shopee" onclick="selectMkt(this)">
+      <div class="mkt-logo sh">🛍</div>
+      Shopee
+    </button>
+    <button class="mkt-btn" data-mkt="Amazon" onclick="selectMkt(this)">
+      <div class="mkt-logo amz">a</div>
+      Amazon
+    </button>
+    <button class="mkt-btn" data-mkt="Magalu" onclick="selectMkt(this)">
+      <div class="mkt-logo mg">M</div>
+      Magalu
+    </button>
+  </div>
+
+  <div class="section-label">Modalidade</div>
+  <div class="modal-grid">
+    <button class="modal-btn" data-modal="Comum" onclick="selectModal(this)">
+      <div>🚚 Logística</div>
+      <div class="modal-tag">COMUM</div>
+    </button>
+    <button class="modal-btn" data-modal="FULL" onclick="selectModal(this)">
+      <div>⚡ Fulfillment</div>
+      <div class="modal-tag">FULL</div>
+    </button>
+  </div>
+
+  <button class="btn-start" id="btn-start" disabled onclick="startSession()">
+    ▶ Iniciar Bipagem
+  </button>
+  <button class="btn-history" onclick="showHistory()">
+    🕐 Histórico
+  </button>
+
+</div>
+
+<!-- ===================== SCAN ===================== -->
+<div class="screen" id="screen-scan">
+  <div class="scan-header">
+    <div>
+      <div class="scan-mkt" id="scan-mkt-label"></div>
+      <div class="scan-modal-badge">
+        <div class="dot-live"></div>
+        <span id="scan-modal-label"></span>
+      </div>
+    </div>
+    <button class="btn-cancel" onclick="confirmCancel()">Cancelar</button>
+  </div>
+
+  <div class="counter-strip">
+    <div class="counter-main">
+      <div class="counter-num" id="counter">0</div>
+      <div class="counter-label">pacotes</div>
+    </div>
+    <div class="timer-display" id="timer">00:00</div>
+  </div>
+
+  <div class="input-zone">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        id="scan-input"
+        placeholder="Aguardando scanner..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        readonly
+      />
+    </div>
+    <div class="feedback-bar" id="feedback-bar">
+      <span id="feedback-icon"></span>
+      <div style="flex:1">
+        <div id="feedback-msg"></div>
+        <div class="feedback-code" id="feedback-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scanned-section">
+    <div class="scanned-header">
+      <div class="section-label" style="margin:0">Bipados nesta sessão</div>
+    </div>
+    <div class="scanned-list" id="scanned-list"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn-finish" id="btn-finish" disabled onclick="confirmFinish()">
+      ✓ Finalizar Bipagem
+    </button>
+  </div>
+</div>
+
+<!-- ===================== HISTORY ===================== -->
+<div class="screen" id="screen-history">
+  <div class="history-header">
+    <button class="btn-back" onclick="showHome()">←</button>
+    <div class="history-title">Histórico</div>
+  </div>
+  <div class="history-body">
+    <div class="history-filter">
+      <button class="filter-chip active" data-filter="Todos" onclick="filterHistory(this)">Todos</button>
+      <button class="filter-chip" data-filter="Mercado Livre" onclick="filterHistory(this)">Mercado Livre</button>
+      <button class="filter-chip" data-filter="Shopee" onclick="filterHistory(this)">Shopee</button>
+      <button class="filter-chip" data-filter="Amazon" onclick="filterHistory(this)">Amazon</button>
+      <button class="filter-chip" data-filter="Magalu" onclick="filterHistory(this)">Magalu</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="loading-state"><div class="spinner"></div>Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAIS ===================== -->
+
+<!-- Cancelar -->
+<div class="modal-overlay" id="modal-cancel">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚠️ Cancelar bipagem?</div>
+    <div class="modal-body">
+      Você bipou <strong id="cancel-count">0</strong> código(s) nesta sessão.<br><br>
+      Se confirmar, <strong>todos os dados serão apagados</strong> e você voltará à tela inicial.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-danger" onclick="executeCancel()">Sim, cancelar e apagar tudo</button>
+      <button class="btn-modal btn-modal-ghost" onclick="closeModal('modal-cancel')">Voltar à bipagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finalizar -->
+<div class="modal-overlay" id="modal-finish">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✅ Finalizar bipagem?</div>
+    <div class="modal-body">Resumo da sessão:</div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="big-num" id="finish-count">0</div>
+        <div class="small-label">Pacotes</div>
+      </div>
+      <div class="summary-card">
+        <div class="big-num" id="finish-duration">00:00</div>
+        <div class="small-label">Duração</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <strong id="finish-mkt-label"></strong><br>
+      Início: <strong id="finish-start"></strong> &nbsp;|&nbsp; Término: <strong id="finish-end"></strong>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-accent" id="btn-confirm-finish" onclick="executeFinish()">Confirmar e salvar</button>
+      <button class="btn-modal btn-modal-ghost" id="btn-cancel-finish" onclick="closeModal('modal-finish')">Voltar à bipagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detalhe histórico -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="detail-title"></div>
+    <div class="modal-body" id="detail-meta"></div>
+    <div id="detail-codes" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;margin-bottom:20px;"></div>
+    <div class="modal-actions">
+      <button class="btn-modal btn-modal-ghost" onclick="closeModal('modal-detail')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// ESTADO
+// ================================================================
+var state = {
+  mkt: null,
+  modal: null,
+  codes: [],
+  startTime: null,
+  endTime: null,
+  timerInterval: null,
+  historyData: [],
+  historyFilter: 'Todos',
+};
+
+// ================================================================
+// VALIDAÇÃO
+// ================================================================
+var PATTERNS = {
+  'Mercado Livre_Comum': /^\{"id":"\d+","t":"lm"\}$/,
+  'Mercado Livre_FULL':  /^\{"id":"\d+","reference_id":"[^"]+","t":"inb","ops_data":\{.*\}\}$/,
+  'Shopee_Comum':        /^BR\d{12}[A-Z]$/,
+  'Shopee_FULL':         /^SPXBR\d{12}$/,
+  'Amazon_Comum':        /^AMZB\d{9}[a-z]{2}$/,
+  'Amazon_FULL':         /^FBA[A-Z0-9]{15,}$/,
+  'Magalu_Comum':        /^[A-Z]{2}\d{9}[A-Z]{2}$/,
+  'Magalu_FULL':         /^\d{6}-\d{2}-\d{2}$/,
+};
+
+function validateCode(code, mkt, modal) {
+  var pattern = PATTERNS[mkt + '_' + modal];
+  if (!pattern) return true;
+  return pattern.test(code.trim());
+}
+
+// ================================================================
+// SOM
+// ================================================================
+var audioCtx = null;
+
+function beep(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if (type === 'success') {
+      o.frequency.setValueAtTime(880, audioCtx.currentTime);
+      o.frequency.setValueAtTime(1100, audioCtx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+      o.start(); o.stop(audioCtx.currentTime + 0.2);
+    } else if (type === 'error') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(220, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      o.start(); o.stop(audioCtx.currentTime + 0.3);
+    } else if (type === 'warn') {
+      o.frequency.setValueAtTime(660, audioCtx.currentTime);
+      o.frequency.setValueAtTime(440, audioCtx.currentTime + 0.1);
+      g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+      o.start(); o.stop(audioCtx.currentTime + 0.25);
+    }
+  } catch(e) {}
+}
+
+// ================================================================
+// HOME
+// ================================================================
+function selectMkt(el) {
+  document.querySelectorAll('.mkt-btn').forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+  state.mkt = el.dataset.mkt;
+  checkReady();
+}
+
+function selectModal(el) {
+  document.querySelectorAll('.modal-btn').forEach(function(b) { b.classList.remove('selected'); });
+  el.classList.add('selected');
+  state.modal = el.dataset.modal;
+  checkReady();
+}
+
+function checkReady() {
+  document.getElementById('btn-start').disabled = !(state.mkt && state.modal);
+}
+
+// ================================================================
+// SESSÃO
+// ================================================================
+function startSession() {
+  state.codes = [];
+  state.startTime = new Date();
+  state.endTime = null;
+
+  document.getElementById('scan-mkt-label').textContent = state.mkt;
+  document.getElementById('scan-modal-label').textContent =
+    state.modal === 'FULL' ? 'Fulfillment (FULL)' : 'Logística Comum';
+  document.getElementById('counter').textContent = '0';
+  document.getElementById('scanned-list').innerHTML = '';
+  document.getElementById('btn-finish').disabled = true;
+  hideFeedback();
+
+  showScreen('screen-scan');
+  startTimer();
+
+  var inp = document.getElementById('scan-input');
+  inp.removeAttribute('readonly');
+  inp.value = '';
+  setTimeout(function() { inp.focus(); }, 150);
+  inp.addEventListener('keydown', onScannerKey);
+}
+
+function onScannerKey(e) {
+  if (e.key === 'Enter') {
+    var val = e.target.value.trim();
+    e.target.value = '';
+    if (val) processCode(val);
+  }
+}
+
+function processCode(code) {
+  if (!validateCode(code, state.mkt, state.modal)) {
+    showFeedback('error', '❌', 'Código inválido para ' + state.mkt + ' ' + state.modal, code);
+    beep('error');
+    flash('rgba(255,68,102,0.1)');
+    return;
+  }
+
+  var dup = state.codes.find(function(c) { return c.code === code; });
+  if (dup) {
+    showFeedback('warn', '⚠️', 'Código já bipado nesta sessão!', code);
+    beep('warn');
+    flash('rgba(255,184,0,0.1)');
+    return;
+  }
+
+  var now = new Date();
+  state.codes.push({ code: code, time: now });
+  document.getElementById('counter').textContent = state.codes.length;
+  prependItem(code, now, state.codes.length);
+  showFeedback('success', '✅', 'Código registrado com sucesso', code);
+  beep('success');
+  flash('rgba(0,229,160,0.08)');
+  document.getElementById('btn-finish').disabled = false;
+}
+
+function prependItem(code, time, num) {
+  var list = document.getElementById('scanned-list');
+  var el = document.createElement('div');
+  el.className = 'scanned-item';
+  el.innerHTML =
+    '<div class="item-num">#' + pad3(num) + '</div>' +
+    '<div class="item-code">' + esc(code) + '</div>' +
+    '<div class="item-time">' + fmtTime(time) + '</div>';
+  list.insertBefore(el, list.firstChild);
+}
+
+// ================================================================
+// FEEDBACK
+// ================================================================
+function showFeedback(type, icon, msg, code) {
+  var bar = document.getElementById('feedback-bar');
+  bar.className = 'feedback-bar show ' + type;
+  document.getElementById('feedback-icon').textContent = icon;
+  document.getElementById('feedback-msg').textContent = msg;
+  document.getElementById('feedback-code').textContent = code;
+  clearTimeout(bar._t);
+  if (type === 'success') bar._t = setTimeout(hideFeedback, 2500);
+}
+
+function hideFeedback() {
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+}
+
+function flash(color) {
+  var f = document.getElementById('flash');
+  f.style.background = color; f.style.opacity = '1';
+  setTimeout(function() { f.style.opacity = '0'; }, 150);
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+// ================================================================
+// TIMER
+// ================================================================
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(function() {
+    var sec = Math.floor((new Date() - state.startTime) / 1000);
+    document.getElementById('timer').textContent =
+      String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }, 1000);
+}
+
+function stopTimer() { clearInterval(state.timerInterval); }
+
+// ================================================================
+// CANCELAR
+// ================================================================
+function confirmCancel() {
+  document.getElementById('cancel-count').textContent = state.codes.length;
+  openModal('modal-cancel');
+}
+
+function executeCancel() {
+  stopTimer();
+  state.codes = [];
+  closeModal('modal-cancel');
+  var inp = document.getElementById('scan-input');
+  inp.removeEventListener('keydown', onScannerKey);
+  inp.setAttribute('readonly', true);
+  showHome();
+}
+
+// ================================================================
+// FINALIZAR
+// ================================================================
+function confirmFinish() {
+  state.endTime = new Date();
+  var sec = Math.floor((state.endTime - state.startTime) / 1000);
+  document.getElementById('finish-count').textContent = state.codes.length;
+  document.getElementById('finish-duration').textContent =
+    String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  document.getElementById('finish-mkt-label').textContent =
+    state.mkt + ' — ' + (state.modal === 'FULL' ? 'Fulfillment (FULL)' : 'Logística Comum');
+  document.getElementById('finish-start').textContent = fmtTime(state.startTime);
+  document.getElementById('finish-end').textContent = fmtTime(state.endTime);
+  openModal('modal-finish');
+}
+
+function executeFinish() {
+  var btnOk = document.getElementById('btn-confirm-finish');
+  var btnCancel = document.getElementById('btn-cancel-finish');
+  btnOk.disabled = true; btnOk.textContent = 'Salvando...';
+  btnCancel.disabled = true;
+  stopTimer();
+
+  var payload = {
+    marketplace: state.mkt,
+    modalidade:  state.modal,
+    startTime:   state.startTime.toISOString(),
+    endTime:     state.endTime.toISOString(),
+    codes: state.codes.map(function(c) {
+      return { code: c.code, time: c.time.toISOString() };
+    }),
+  };
+
+  google.script.run
+    .withSuccessHandler(function() {
+      closeModal('modal-finish');
+      var inp = document.getElementById('scan-input');
+      inp.removeEventListener('keydown', onScannerKey);
+      inp.setAttribute('readonly', true);
+      state.codes = [];
+      showToast('✅ Bipagem salva com sucesso!');
+      showHome();
+    })
+    .withFailureHandler(function(err) {
+      btnOk.disabled = false; btnOk.textContent = 'Confirmar e salvar';
+      btnCancel.disabled = false;
+      showToast('❌ Erro: ' + (err.message || err));
+    })
+    .saveScan(payload);
+}
+
+// ================================================================
+// HISTÓRICO
+// ================================================================
+var MKT_COLORS = { 'Mercado Livre':'#ffe600', 'Shopee':'#ee4d2d', 'Amazon':'#ff9900', 'Magalu':'#0086ff' };
+
+function showHistory() {
+  showScreen('screen-history');
+  document.getElementById('history-list').innerHTML =
+    '<div class="loading-state"><div class="spinner"></div>Carregando...</div>';
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      state.historyData = data.rows || [];
+      renderHistory();
+    })
+    .withFailureHandler(function() {
+      document.getElementById('history-list').innerHTML =
+        '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">Não foi possível carregar.</div></div>';
+    })
+    .getHistory();
+}
+
+function filterHistory(el) {
+  document.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('active'); });
+  el.classList.add('active');
+  state.historyFilter = el.dataset.filter;
+  renderHistory();
+}
+
+function renderHistory() {
+  var list = document.getElementById('history-list');
+  var rows = state.historyData;
+  if (state.historyFilter !== 'Todos') {
+    rows = rows.filter(function(r) { return r.marketplace === state.historyFilter; });
+  }
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">Nenhuma bipagem encontrada.</div></div>';
+    return;
+  }
+  list.innerHTML = rows.map(function(row, i) {
+    var color = MKT_COLORS[row.marketplace] || '#888';
+    return '<div class="history-card" onclick="showDetail(' + i + ')">' +
+      '<div class="history-card-top">' +
+        '<div class="history-mkt-badge">' +
+          '<div class="history-mkt-dot" style="background:' + color + '"></div>' +
+          '<div class="history-mkt-name">' + esc(row.marketplace) + '</div>' +
+          '<div class="history-modal-pill">' + esc(row.modalidade) + '</div>' +
+        '</div>' +
+        '<div class="history-pkgs">' + row.pacotes + '<span>pkgs</span></div>' +
+      '</div>' +
+      '<div class="history-card-meta">' +
+        '<span>📅 ' + esc(row.data) + '</span>' +
+        '<span>🕐 ' + esc(row.horaInicio) + ' → ' + esc(row.horaFim) + '</span>' +
+      '</div></div>';
+  }).join('');
+}
+
+function showDetail(idx) {
+  var row = state.historyData[idx];
+  document.getElementById('detail-title').textContent = row.marketplace + ' — ' + row.modalidade;
+  document.getElementById('detail-meta').innerHTML =
+    '📅 ' + row.data + ' &nbsp;|&nbsp; 🕐 ' + row.horaInicio + ' → ' + row.horaFim +
+    '<br><strong>' + row.pacotes + ' pacotes</strong>';
+  var codesDiv = document.getElementById('detail-codes');
+  if (row.codes && row.codes.length) {
+    codesDiv.innerHTML = row.codes.map(function(c, i) {
+      return '<div class="scanned-item">' +
+        '<div class="item-num">#' + pad3(i+1) + '</div>' +
+        '<div class="item-code">' + esc(String(c.code)) + '</div>' +
+        '<div class="item-time">' + esc(String(c.time||'')) + '</div></div>';
+    }).join('');
+  } else {
+    codesDiv.innerHTML = '<div style="color:var(--text-muted);font-size:14px;">Nenhum código detalhado disponível.</div>';
+  }
+  openModal('modal-detail');
+}
+
+// ================================================================
+// NAVEGAÇÃO
+// ================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showHome() { showScreen('screen-home'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.addEventListener('click', function() {
+  var scan = document.getElementById('screen-scan');
+  if (scan.classList.contains('active')) {
+    var inp = document.getElementById('scan-input');
+    if (!inp.hasAttribute('readonly')) inp.focus();
+  }
+});
+
+// ================================================================
+// FORÇA O IFRAME DO GOOGLE A CRESCER NO MOBILE
+// O Apps Script no mobile renderiza numa webview com iframe fixo.
+// Essa técnica envia a altura real do conteúdo para o frame pai.
+// ================================================================
+function expandFrame() {
+  var h = document.body.scrollHeight || document.documentElement.scrollHeight;
+  // Tenta via google.script.host (funciona em alguns contextos)
+  try { google.script.host.setHeight(h); } catch(e) {}
+  // Tenta via postMessage para o frame pai do Google
+  try {
+    window.parent.postMessage(JSON.stringify({
+      type: 'resize', height: h
+    }), '*');
+  } catch(e) {}
+}
+
+// Roda ao carregar e monitora mudanças de tamanho
+window.addEventListener('load', function() {
+  setTimeout(expandFrame, 100);
+  setTimeout(expandFrame, 500);
+  setTimeout(expandFrame, 1000);
+});
+
+window.addEventListener('resize', expandFrame);
+function fmtTime(date) {
+  return date.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function pad3(n) { return String(n).padStart(3, '0'); }
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
